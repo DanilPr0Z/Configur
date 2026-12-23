@@ -143,17 +143,17 @@ export function glassInsertOptions(group: string, cat: FramingCatalog): string[]
 
 // Модели с xl_price считаются как лист «Обрамление» заводского Excel (решение
 // владельца 06.10.2026: «на сайте цены как в Excel»): постоянные цены наличника
-// ₽/м, добора ₽/м² на ЛЮБУЮ отделку и вставки ₽/м на любую вставку, а строка =
-// ROUNDUP(ROUNDUP(база) × 100 / share). Цвет, отделка и вставка на цену не
-// влияют, но выбираются — они нужны производству. Эталон — константа XL в
-// News/живой-сайт-обрамление_06.10.2026.zip → ЭТАЛОН-cascate_calculator.html.
-export const XL = { n: 1500, d: 13400, g: 1200, share: 55 }
+// ₽/м и вставки ₽/м на любую вставку, а строка = ROUNDUP(ROUNDUP(база) × 100 /
+// share). Цвет и вставка на цену не влияют, но выбираются — они нужны
+// производству. Доборов это НЕ касается: с 18.12.2026 у всех моделей добор
+// считается по цене выбранной отделки ₽/м², без надбавок за глубину и длину.
+export const XL = { n: 1500, g: 1200, share: 55 }
 
 // ROUNDUP до рубля. toFixed(6) гасит хвосты дробей: 6075.0000001 → 6075, а не 6076.
 const roundUp = (x: number) => Math.ceil(+x.toFixed(6))
 
 export interface SpecRow {
-  nm: string; dm: string; qt: number | string; pr: number; cl?: 'glass' | 'sur'
+  nm: string; dm: string; qt: number | string; pr: number; cl?: 'glass'
 }
 
 export interface SpecResult {
@@ -176,17 +176,12 @@ export function computeSpec(st: FramingState, cat: FramingCatalog): SpecResult {
   const rub = (x: number) => xl ? roundUp(roundUp(x) * 100 / XL.share) : Math.round(x)
   const pN = xl ? XL.n : getPpu(m, cat, st.veneer)
   const dob = cat.doborItems[st.di]
-  const pD = xl ? XL.d : dob ? dob.price : 0
+  const pD = dob ? dob.price : 0
 
   const rNV = showNal ? rub(pN * nV / 1000 * qv) : 0
   const rNH = showNal ? rub(pN * nH2 / 1000 * qh) : 0
-  const rDV = showDob ? rub(pD * dV * dep / 1e6 * 2) : 0
-  const rDH = showDob ? rub(pD * dH2 * dep / 1e6) : 0
-  // Надбавка +15%: у xl — только к вертикальному добору длиннее 2800 мм
-  // (за глубину > 500 мм у них её нет), у остальных — за глубину > 500 мм.
-  const sur = !showDob ? 0
-    : xl ? (dV > 2800 ? Math.round(rDV * 0.15) : 0)
-    : (dep > 500 ? Math.round((rDV + rDH) * 0.15) : 0)
+  const rDV = showDob ? Math.round(pD * dV * dep / 1e6 * 2) : 0
+  const rDH = showDob ? Math.round(pD * dH2 * dep / 1e6) : 0
 
   const hasGlass = m.has_glass && showNal
   const gV = hasGlass ? Math.round(H + 43) : 0
@@ -202,7 +197,7 @@ export function computeSpec(st: FramingState, cat: FramingCatalog): SpecResult {
   const rShV = hasShadow ? Math.round(m.shadow_price_per_m * shV / 1000 * qv) : 0
   const rShH = hasShadow ? Math.round(m.shadow_price_per_m * shH / 1000 * qh) : 0
 
-  const total = rNV + rNH + rDV + rDH + sur + rGV + rGH + rShV + rShH
+  const total = rNV + rNH + rDV + rDH + rGV + rGH + rShV + rShH
 
   const cN = cat.colors[st.ci] || '—'
   // В спецификации добор пишем как «ГРУППА · Отделка» — как в эталонном калькуляторе.
@@ -227,12 +222,6 @@ export function computeSpec(st: FramingState, cat: FramingCatalog): SpecResult {
   if (showDob) {
     rows.push({ nm: `Добор вертикальный, ${dN}`, dm: `${dV}×${Math.round(dep)} мм`, qt: 2, pr: rDV })
     rows.push({ nm: `Добор горизонтальный, ${dN}`, dm: `${dH2}×${Math.round(dep)} мм`, qt: 1, pr: rDH })
-  }
-  if (sur > 0) {
-    rows.push({
-      nm: xl ? 'Надбавка: вертикальный добор длиннее 2800 мм +15%' : 'Надбавка: нестандартная ширина добора +15%',
-      dm: '—', qt: '—', pr: sur, cl: 'sur',
-    })
   }
 
   let warn: string | null = null

@@ -24,7 +24,7 @@ const CONFIG: FramingConfig = {
   colors: [{ name: 'Chrome Matt 1K' }],
   profile_prices: { mini: 865, passo: 2760, triangle: 1090, default: 2760 },
   dobor_groups: [{ name: 'ШПОН', is_dobor: true, is_glass: false, glass_price_per_m: 360 }],
-  dobors: [{ group: 'ШПОН', name: 'Faggio', price: 10713 }],
+  dobors: [{ group: 'ШПОН', name: 'Faggio', price: 11713 }],
 }
 
 const CAT = buildCatalog(CONFIG)
@@ -44,8 +44,9 @@ describe('getDepth — глубина добора', () => {
 })
 
 describe('computeSpec — контрольный заказ PASSO', () => {
-  // Подтверждён производством: 2695 x 1018 x 200, с двух сторон,
-  // Chrome Matt 1K (2760 ₽/м), добор Faggio (10713 ₽/м²) → 51 426 ₽
+  // Подтверждён производством: 2695 x 1018 x 200, с двух сторон, Chrome Matt 1K
+  // (2760 ₽/м) — 51 426 ₽ при доборе Faggio 10713 ₽/м². С 18.12.2026 цена добора
+  // +1000 ₽/м² (Faggio 11713) → 52 698 ₽
   const res = computeSpec(state({ mi: 0, H: 2695, L: 1018, C: 200 }), CAT)
 
   it('даёт размеры деталей из задания', () => {
@@ -58,12 +59,12 @@ describe('computeSpec — контрольный заказ PASSO', () => {
     expect(res.rows.map(r => r.qt)).toEqual([4, 2, 2, 1])
   })
 
-  it('даёт итог 51 426 ₽', () => {
-    expect(Math.round(res.total)).toBe(51426)
+  it('даёт итог 52 698 ₽', () => {
+    expect(Math.round(res.total)).toBe(52698)
   })
 })
 
-describe('computeSpec — комплектация и надбавки', () => {
+describe('computeSpec — комплектация и доборы', () => {
   it('«только наличник» убирает доборы, «только добор» — наличники', () => {
     const nal = computeSpec(state({ mi: 1, kit: 'nal' }), CAT)
     const dob = computeSpec(state({ mi: 1, kit: 'dob' }), CAT)
@@ -80,18 +81,19 @@ describe('computeSpec — комплектация и надбавки', () => {
     expect(one.rows.find(r => r.nm.startsWith('Добор вертикальный'))?.qt).toBe(2)
   })
 
-  it('глубокий добор (>500 мм) даёт надбавку 15 % от стоимости добора', () => {
-    const deep = computeSpec(state({ mi: 0, C: 600 }), CAT)
-    const sur = deep.rows.find(r => r.cl === 'sur')
-    expect(sur).toBeDefined()
-    const dobor = deep.rows
-      .filter(r => r.nm.startsWith('Добор'))
-      .reduce((s, r) => s + r.pr, 0)
-    expect(sur!.pr).toBe(Math.round(dobor * 0.15))
-    // на мелком проёме надбавки нет
-    expect(computeSpec(state({ mi: 0, C: 200 }), CAT).rows.some(r => r.cl === 'sur')).toBe(false)
-    // у моделей по заводскому Excel (Luna и др.) надбавки за глубину нет
-    expect(computeSpec(state({ mi: 1, C: 600 }), CAT).rows.some(r => r.cl === 'sur')).toBe(false)
+  it('к доборам нет надбавок ни за глубину, ни за длину', () => {
+    for (let mi = 0; mi < CAT.models.length; mi++) {
+      const res = computeSpec(state({ mi, H: 2900, C: 600, kit: 'dob' }), CAT)
+      expect(res.rows).toHaveLength(2)
+      expect(res.total).toBe(res.rows[0].pr + res.rows[1].pr)
+    }
+  })
+
+  it('цена добора зависит от отделки у всех моделей, включая xl', () => {
+    const cat = buildCatalog({ ...CONFIG, dobors: [...CONFIG.dobors, { group: 'ШПОН', name: 'Pele', price: 18200 }] })
+    // Luna 2000 × 900 × 200: доборы 1978×210 (2 шт.) и 875×210
+    expect(computeSpec(state({ mi: 1, kit: 'dob', di: 0 }), cat).rows.map(r => r.pr)).toEqual([9731, 2152])
+    expect(computeSpec(state({ mi: 1, kit: 'dob', di: 1 }), cat).rows.map(r => r.pr)).toEqual([15120, 3344])
   })
 
   it('добор подписывается группой и отделкой', () => {
@@ -107,25 +109,26 @@ describe('computeSpec — комплектация и надбавки', () => {
 })
 
 describe('computeSpec — Luna / Luna-Glass / Dune / Cascade по заводскому Excel', () => {
-  // Контрольные заказы из задания 06.10.2026: суммы до рубля как в Excel,
-  // цвет и отделка на цену не влияют.
+  // Наличник и вставка — как в заводском Excel (задание 06.10.2026), добор — по
+  // цене отделки (задание 18.12.2026). Luna-Glass — контрольный заказ из задания,
+  // Dune и Cascade пересчитаны по тем же формулам.
   const prices = (over: Partial<FramingState>) => computeSpec(state(over), CAT)
 
-  it('Luna-Glass 1980 × 940 × 165, с одной стороны — 44 648', () => {
+  it('Luna-Glass 1980 × 940 × 165, с одной стороны — 34 257', () => {
     const res = prices({ mi: 3, H: 1980, L: 940, C: 165, inst: 'с одной стороны', glassGroup: 'LACATO' })
-    expect(res.rows.map(r => r.pr)).toEqual([11046, 2810, 8830, 1951, 16220, 3791])
-    expect(res.total).toBe(44648)
+    expect(res.rows.map(r => r.pr)).toEqual([11046, 2810, 8830, 1951, 7798, 1822])
+    expect(res.total).toBe(34257)
   })
 
-  it('Dune 2000 × 900 × 200, с двух сторон — 52 562', () => {
+  it('Dune 2000 × 900 × 200, с двух сторон — 40 336', () => {
     const res = prices({ mi: 2, H: 2000, L: 900, C: 200 })
-    expect(res.rows.map(r => r.pr)).toEqual([22964, 6055, 19279, 4264])
-    expect(res.total).toBe(52562)
+    expect(res.rows.map(r => r.pr)).toEqual([22964, 6055, 9267, 2050])
+    expect(res.total).toBe(40336)
   })
 
-  it('Cascade 2900 × 1000 × 300 — надбавка 15% за вертикальный добор > 2800 мм', () => {
+  it('Cascade 2900 × 1000 × 300 — 63 034, без надбавки за длинный добор', () => {
     const res = prices({ mi: 4, H: 2900, L: 1000, C: 300 })
-    expect(res.rows.map(r => r.pr)).toEqual([32782, 6600, 42073, 7128, 6311])
-    expect(res.total).toBe(94894)
+    expect(res.rows.map(r => r.pr)).toEqual([32782, 6600, 20226, 3426])
+    expect(res.total).toBe(63034)
   })
 })

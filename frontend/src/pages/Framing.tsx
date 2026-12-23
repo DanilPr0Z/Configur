@@ -358,7 +358,7 @@ export default function Framing() {
                   </thead>
                   <tbody>
                     {spec.rows.map((r: SpecRow, idx) => (
-                      <tr key={idx} style={r.cl === 'sur' ? { color: 'var(--accent-color)' } : r.cl === 'glass' ? { background: '#f5f5f5' } : undefined}>
+                      <tr key={idx} style={r.cl === 'glass' ? { background: '#f5f5f5' } : undefined}>
                         <td>{r.nm}</td>
                         <td className="text-muted">{r.dm}</td>
                         <td style={{ textAlign: 'center' }}>{r.qt}</td>
