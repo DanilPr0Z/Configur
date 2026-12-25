@@ -74,13 +74,41 @@
   "pk": 6,
   "fields": {
     "series": "60",
-    "code": "FL",
-    "name": "Финишный левый",
+    "code": "FL-15",
+    "name": "Финишный левый (−15 мм)",
     "offset_mm": -15.0,
     "price_per_meter": 0.0,
     "profile_article": "",
     "profile_count": 0.0,
-    "image": "joints/joint_FL.png"
+    "image": "joints/joint_FL-15.png"
+  }
+},
+{
+  "model": "panels.jointtype",
+  "pk": 49,
+  "fields": {
+    "series": "60",
+    "code": "FL-26",
+    "name": "Финишный левый (−26 мм)",
+    "offset_mm": -26.0,
+    "price_per_meter": 0.0,
+    "profile_article": "",
+    "profile_count": 0.0,
+    "image": "joints/joint_FL-26.png"
+  }
+},
+{
+  "model": "panels.jointtype",
+  "pk": 50,
+  "fields": {
+    "series": "60",
+    "code": "FR-15",
+    "name": "Финишный правый (−15 мм)",
+    "offset_mm": -15.0,
+    "price_per_meter": 0.0,
+    "profile_article": "",
+    "profile_count": 0.0,
+    "image": "joints/joint_FR-15.png"
   }
 },
 {
@@ -88,13 +116,13 @@
   "pk": 7,
   "fields": {
     "series": "60",
-    "code": "FR",
-    "name": "Финишный правый",
+    "code": "FR-26",
+    "name": "Финишный правый (−26 мм)",
     "offset_mm": -26.0,
     "price_per_meter": 0.0,
     "profile_article": "",
     "profile_count": 0.0,
-    "image": "joints/joint_FR.png"
+    "image": "joints/joint_FR-26.png"
   }
 },
 {
@@ -340,13 +368,41 @@
   "pk": 27,
   "fields": {
     "series": "50",
-    "code": "FL",
-    "name": "Финишный левый",
+    "code": "FL-15",
+    "name": "Финишный левый (−15 мм)",
     "offset_mm": -15.0,
     "price_per_meter": 0.0,
     "profile_article": "",
     "profile_count": 0.0,
-    "image": "joints/joint_FL_50.png"
+    "image": "joints/joint_FL-15_50.png"
+  }
+},
+{
+  "model": "panels.jointtype",
+  "pk": 51,
+  "fields": {
+    "series": "50",
+    "code": "FL-26",
+    "name": "Финишный левый (−26 мм)",
+    "offset_mm": -26.0,
+    "price_per_meter": 0.0,
+    "profile_article": "",
+    "profile_count": 0.0,
+    "image": "joints/joint_FL-26_50.png"
+  }
+},
+{
+  "model": "panels.jointtype",
+  "pk": 52,
+  "fields": {
+    "series": "50",
+    "code": "FR-15",
+    "name": "Финишный правый (−15 мм)",
+    "offset_mm": -15.0,
+    "price_per_meter": 0.0,
+    "profile_article": "",
+    "profile_count": 0.0,
+    "image": "joints/joint_FR-15_50.png"
   }
 },
 {
@@ -354,13 +410,13 @@
   "pk": 28,
   "fields": {
     "series": "50",
-    "code": "FR",
-    "name": "Финишный правый",
+    "code": "FR-26",
+    "name": "Финишный правый (−26 мм)",
     "offset_mm": -26.0,
     "price_per_meter": 0.0,
     "profile_article": "",
     "profile_count": 0.0,
-    "image": "joints/joint_FR_50.png"
+    "image": "joints/joint_FR-26_50.png"
   }
 },
 {

@@ -69,7 +69,7 @@ const low = (s?: string) => (s ?? '').toLowerCase()
 const NAME_MAX = 26   // максимум символов в подписи участка на чертеже
 
 function nodeColor(code: string): string {
-  if (['A', 'FL', 'FR', 'E'].includes(code)) return '#3b82f6'
+  if (['A', 'FL-15', 'FL-26', 'FR-15', 'FR-26', 'E'].includes(code)) return '#3b82f6'
   if (code === 'B') return '#f97316'
   if (code === 'C') return '#22c55e'
   if (['D', 'DG', 'DH'].includes(code)) return '#a855f7'

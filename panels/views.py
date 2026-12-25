@@ -250,6 +250,10 @@ class OrderViewSet(viewsets.ModelViewSet):
         # и без фильтра панели NUOVO 50 получали бы поправки и цены 60-й серии.
         joint_map = {j.code.upper().strip(): j
                      for j in JointType.objects.filter(series=order.series)}
+        # В Excel остались прежние FL и FR — это узлы с теми же поправками.
+        for old, new in (('FL', 'FL-15'), ('FR', 'FR-26')):
+            if new in joint_map:
+                joint_map.setdefault(old, joint_map[new])
 
         finish_group_map = {}
         finish_map = {}

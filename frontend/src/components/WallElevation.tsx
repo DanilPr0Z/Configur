@@ -108,7 +108,7 @@ const trunc = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1) + '…
 const NAME_MAX = 26
 
 const nodeColor = (code: string): string => {
-  if (['A', 'FL', 'FR', 'E', 'I'].includes(code)) return '#3b82f6'
+  if (['A', 'FL-15', 'FL-26', 'FR-15', 'FR-26', 'E', 'I'].includes(code)) return '#3b82f6'
   if (code === 'B') return '#f97316'
   if (code === 'C') return '#22c55e'
   if (['D', 'DG', 'DH'].includes(code)) return '#a855f7'
@@ -179,7 +179,7 @@ export default function WallElevation({ items, jointTypes = [], sections = true 
 
   const Badge = ({ x, y, code }: { x: number; y: number; code?: string }) => {
     if (!code) return null
-    const r = code.length > 2 ? 9 : 7.5
+    const r = code.length > 4 ? 11 : code.length > 2 ? 9 : 7.5
     const jt = jtByCode.get(code)
     return (
       <g {...hoverProps(code)}>

@@ -160,8 +160,12 @@ const NODES: NodeDef[] = [
   { code: 'DG', label: 'DG — Угол вн. G',         offset: 51.9,  article: '104.270', ppe: 0.5 },
   { code: 'DH', label: 'DH — Угол вн. H',         offset: 43.5,  article: '104.270', ppe: 0.5 },
   { code: 'E',  label: 'E — Торцевой (+26 мм)',   offset: 26,    article: null,      ppe: 0   },
-  { code: 'FL', label: 'FL — Финишный лев.',       offset: -15,   article: null,      ppe: 0   },
-  { code: 'FR', label: 'FR — Финишный пр.',        offset: -26,   article: null,      ppe: 0   },
+  // Внутренний угол — два узла, по одному на каждую из сходящихся панелей:
+  // одна не доходит до стены на 15 мм, вторая — на 26 мм.
+  { code: 'FL-15', label: 'FL-15 — Финишный лев.', offset: -15,   article: null,      ppe: 0   },
+  { code: 'FL-26', label: 'FL-26 — Финишный лев.', offset: -26,   article: null,      ppe: 0   },
+  { code: 'FR-15', label: 'FR-15 — Финишный пр.',  offset: -15,   article: null,      ppe: 0   },
+  { code: 'FR-26', label: 'FR-26 — Финишный пр.',  offset: -26,   article: null,      ppe: 0   },
   { code: 'G',  label: 'G — Стык с коробкой (НАРУЖУ)',  offset: 50.1, article: null, ppe: 0 },
   { code: 'H',  label: 'H — Стык с коробкой (ВНУТРЬ)', offset: 58.5, article: null, ppe: 0 },
   { code: 'O',  label: 'O — Без профиля',          offset: -27.1, article: null,      ppe: 0   },

@@ -165,6 +165,13 @@ class Command(BaseCommand):
                 if price > old[3] or (price == old[3] and article and not old[2]):
                     joint_map[code] = (offset, count, article, price)
 
+        # В Excel внутренний угол — один код на сторону, в каталоге — два узла.
+        for side in ('FL', 'FR'):
+            if side in joint_map:
+                _, *rest = joint_map.pop(side)
+                for num in (15, 26):
+                    joint_map[f'{side}-{num}'] = (-float(num), *rest)
+
         # Описания узлов
         labels = {
             'A': 'Торцевой (финиш)',
@@ -174,8 +181,10 @@ class Command(BaseCommand):
             'DG': 'Угол внутренний G',
             'DH': 'Угол внутренний H',
             'E': 'Торцевой (+26 мм)',
-            'FL': 'Финишный левый',
-            'FR': 'Финишный правый',
+            'FL-15': 'Финишный левый (−15 мм)',
+            'FL-26': 'Финишный левый (−26 мм)',
+            'FR-15': 'Финишный правый (−15 мм)',
+            'FR-26': 'Финишный правый (−26 мм)',
             'G': 'Тип G (дверь, наружу)',
             'H': 'Тип H (дверь, внутрь)',
             'I': 'Тип I',
